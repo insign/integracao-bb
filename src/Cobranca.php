@@ -19,9 +19,7 @@ class Cobranca
     protected bool $production = FALSE
   )
   {
-    $this->setHttpClient(new Client([
-                                      'base_uri' => $this->getUrlApi(),
-                                    ]));
+    $this->setHttpClient(new Client());
 
   }
 
@@ -69,7 +67,7 @@ class Cobranca
   public function registrarBoleto(array $campos): stdClass
   {
     $response = $this->getHttpClient()->post(
-      uri    : "cobrancas/v2/boletos",
+      uri    : $this->getUrlApi() . "cobrancas/v2/boletos",
       options: [
                  "headers" => $this->getAuthHeaders(),
                  "json"    => $campos,
@@ -83,7 +81,7 @@ class Cobranca
   public function alterarBoleto($id, array $campos): stdClass
   {
     $response = $this->getHttpClient()->patch(
-      "cobrancas/v2/boletos/{$id}",
+      $this->getUrlApi() . "cobrancas/v2/boletos/{$id}",
       [
         "headers" => $this->getAuthHeaders(),
         "json"    => $campos,
@@ -97,7 +95,7 @@ class Cobranca
   public function verBoleto(int|string $id, int|string $convenio): stdClass
   {
     $response = $this->getHttpClient()->get(
-      "cobrancas/v2/boletos/{$id}",
+      $this->getUrlApi() . "cobrancas/v2/boletos/{$id}",
       [
         "headers" => $this->getAuthHeaders(),
         "query"   => [
@@ -113,7 +111,7 @@ class Cobranca
   public function baixarBoleto(int|string $id, int|string $convenio): stdClass
   {
     $response = $this->getHttpClient()->post(
-      "cobrancas/v2/boletos/{$id}/baixar",
+      $this->getUrlApi() . "cobrancas/v2/boletos/{$id}/baixar",
       [
         "headers" => $this->getAuthHeaders(),
         "json"    => ["numeroConvenio" => $convenio],
@@ -129,12 +127,6 @@ class Cobranca
     $this->production = $production;
     $this->token = null;
     $this->tokenExpiresAt = 0;
-
-    if (isset($this->httpClient)) {
-      $config = $this->httpClient->getConfig();
-      $config['base_uri'] = $this->getUrlApi();
-      $this->setHttpClient(new Client($config));
-    }
   }
 
   public function isProduction(): bool
