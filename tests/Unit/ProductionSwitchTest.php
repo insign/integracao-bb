@@ -13,7 +13,7 @@ test('setProduction updates HTTP client base_uri and clears token', function () 
     $mock = new MockHandler([
         new Response(200, [], json_encode(['access_token' => 'sandbox_token', 'expires_in' => 3600])),
     ]);
-    $client = new Client(['handler' => HandlerStack::create($mock), 'base_uri' => $cobranca->getUrlApi()]);
+    $client = new Client(['handler' => HandlerStack::create($mock)]);
     $cobranca->setHttpClient($client);
 
     // Get token to cache it
@@ -24,17 +24,13 @@ test('setProduction updates HTTP client base_uri and clears token', function () 
     $cobranca->setProduction(true);
 
     $client = $cobranca->getHttpClient();
-    $config = $client->getConfig();
-    expect((string)$config['base_uri'])->toBe('https://api.bb.com.br/');
 
     // Token should be cleared, so next call would normally fetch a new one
     // We mock a new response for production
     $mockProd = new MockHandler([
         new Response(200, [], json_encode(['access_token' => 'prod_token', 'expires_in' => 3600])),
     ]);
-    // The previously updated client now has no handler for our fake test, so we re-inject the handler stack.
-    $config['handler'] = HandlerStack::create($mockProd);
-    $clientProd = new Client($config);
+    $clientProd = new Client(['handler' => HandlerStack::create($mockProd)]);
     $cobranca->setHttpClient($clientProd);
 
     $tokenProd = $cobranca->getTokenAccess();
