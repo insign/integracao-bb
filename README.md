@@ -92,6 +92,17 @@ $numeroConvenio = '';
 $listar = $cobranca->verBoleto($id_boleto, $numeroConvenio);
 ```
 
+## Listar Boletos
+
+```php
+$filtros = [
+    'indicadorSituacao' => 'A',
+    'agenciaBeneficiario' => '1234',
+    'contaBeneficiario' => '12345',
+];
+$lista = $cobranca->listarBoletos($filtros);
+```
+
 ## Editar Boleto
 
 ```php

@@ -108,6 +108,21 @@ class Cobranca
     return $this->processAnswer($response);
   }
 
+  public function listarBoletos(array $filtros): stdClass
+  {
+    $query = array_merge(["gw-dev-app-key" => $this->developerKey], $filtros);
+
+    $response = $this->getHttpClient()->get(
+      $this->getUrlApi() . "cobrancas/v2/boletos",
+      [
+        "headers" => $this->getAuthHeaders(),
+        "query"   => $query,
+      ]
+    );
+
+    return $this->processAnswer($response);
+  }
+
   public function baixarBoleto(int|string $id, int|string $convenio): stdClass
   {
     $response = $this->getHttpClient()->post(
