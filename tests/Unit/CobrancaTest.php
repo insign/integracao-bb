@@ -89,3 +89,37 @@ test('verifica se parâmetros de query string são codificados corretamente em v
     expect($query)->toContain('gw-dev-app-key=key%26123%3D456%2B789');
     expect($query)->toContain('numeroConvenio=convenio%26123');
 });
+
+test('verifica se a chamada de listarBoletos envia os filtros corretamente', function () {
+    $container = [];
+    $history = \GuzzleHttp\Middleware::history($container);
+
+    $mock = new MockHandler([
+        new Response(200, [], json_encode(['access_token' => 'token', 'expires_in' => 3600])),
+        new Response(200, [], json_encode(['status' => 'ok'])),
+    ]);
+
+    $handlerStack = HandlerStack::create($mock);
+    $handlerStack->push($history);
+
+    $client = new Client(['handler' => $handlerStack]);
+
+    $cobranca = new Cobranca('clientId', 'clientSecret', 'devKey123');
+    $cobranca->setHttpClient($client);
+
+    $filtros = [
+        'indicadorSituacao' => 'A',
+        'agenciaBeneficiario' => '1234'
+    ];
+
+    $cobranca->listarBoletos($filtros);
+
+    $request = $container[1]['request'];
+    $query = $request->getUri()->getQuery();
+    $path = $request->getUri()->getPath();
+
+    expect($path)->toBe('/cobrancas/v2/boletos');
+    expect($query)->toContain('gw-dev-app-key=devKey123');
+    expect($query)->toContain('indicadorSituacao=A');
+    expect($query)->toContain('agenciaBeneficiario=1234');
+});
