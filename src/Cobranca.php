@@ -64,7 +64,7 @@ class Cobranca
     return $this->token;
   }
 
-  public function registrarBoleto(array $campos): stdClass
+  public function registrarBoleto(array $campos): stdClass|array
   {
     $response = $this->getHttpClient()->post(
       uri    : $this->getUrlApi() . "cobrancas/v2/boletos",
@@ -78,7 +78,7 @@ class Cobranca
     return $this->processAnswer($response);
   }
 
-  public function alterarBoleto($id, array $campos): stdClass
+  public function alterarBoleto($id, array $campos): stdClass|array
   {
     $response = $this->getHttpClient()->patch(
       $this->getUrlApi() . "cobrancas/v2/boletos/{$id}",
@@ -92,7 +92,7 @@ class Cobranca
     return $this->processAnswer($response);
   }
 
-  public function verBoleto(int|string $id, int|string $convenio): stdClass
+  public function verBoleto(int|string $id, int|string $convenio): stdClass|array
   {
     $response = $this->getHttpClient()->get(
       $this->getUrlApi() . "cobrancas/v2/boletos/{$id}",
@@ -108,7 +108,7 @@ class Cobranca
     return $this->processAnswer($response);
   }
 
-  public function baixarBoleto(int|string $id, int|string $convenio): stdClass
+  public function baixarBoleto(int|string $id, int|string $convenio): stdClass|array
   {
     $response = $this->getHttpClient()->post(
       $this->getUrlApi() . "cobrancas/v2/boletos/{$id}/baixar",
@@ -148,7 +148,7 @@ class Cobranca
     ];
   }
 
-  public function processAnswer(ResponseInterface $response): stdClass
+  public function processAnswer(ResponseInterface $response): stdClass|array
   {
     return json_decode($response->getBody()->getContents(), FALSE, 512, JSON_THROW_ON_ERROR);
   }
