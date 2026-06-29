@@ -89,3 +89,21 @@ test('verifica se parâmetros de query string são codificados corretamente em v
     expect($query)->toContain('gw-dev-app-key=key%26123%3D456%2B789');
     expect($query)->toContain('numeroConvenio=convenio%26123');
 });
+
+test('processAnswer não lança TypeError quando a resposta é um array JSON', function () {
+    $mock = new MockHandler([
+        new Response(200, [], '[{"foo": "bar"}]'),
+    ]);
+
+    $client = new Client(['handler' => HandlerStack::create($mock)]);
+
+    // Configura a Cobranca
+    $cobranca = new Cobranca('clientId', 'clientSecret', 'key');
+    $cobranca->setHttpClient($client);
+
+    // Chama o método processAnswer com uma resposta JSON que decodifica como array
+    $response = $cobranca->processAnswer(new Response(200, [], '[{"foo": "bar"}]'));
+
+    // Se o método lançar TypeError, o teste falhará
+    expect($response)->toBeArray();
+});
