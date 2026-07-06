@@ -89,3 +89,21 @@ test('verifica se parâmetros de query string são codificados corretamente em v
     expect($query)->toContain('gw-dev-app-key=key%26123%3D456%2B789');
     expect($query)->toContain('numeroConvenio=convenio%26123');
 });
+
+test('processAnswer retorna array corretamente sem erro de tipagem', function () {
+    $mock = new MockHandler([
+        new Response(200, [], json_encode([['id' => 1], ['id' => 2]])),
+    ]);
+    $client = new Client(['handler' => HandlerStack::create($mock)]);
+
+    $cobranca = new Cobranca('clientId', 'clientSecret', 'developerKey');
+    $cobranca->setHttpClient($client);
+
+    // Simulate a raw response to test processAnswer
+    $response = $client->get('/');
+    $result = $cobranca->processAnswer($response);
+
+    expect($result)->toBeArray();
+    expect($result[0]->id)->toBe(1);
+    expect($result[1]->id)->toBe(2);
+});
